@@ -1,0 +1,8 @@
+#!/bin/sh
+# Syncs shared agent skills and subagents (.agents/ -> .claude/ and .codex/) and stages the result,
+# but only when the commit touches skills or subagents. See scripts/sync-skills.mjs.
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node not found, skipping the skills sync. CI checks it instead." >&2
+  exit 0
+fi
+exec node "scripts/sync-skills.mjs" --pre-commit

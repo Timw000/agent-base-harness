@@ -1,0 +1,40 @@
+# Checks that shared agent skills and subagents are in sync (see scripts/sync-skills.mjs).
+# Fails if a symlink in .claude/, a generated file in .codex/agents/ or an activation policy is out of date,
+# or if skills or subagents were added outside .agents/.
+name: Agent skills sync
+
+on:
+  push:
+    paths:
+      - '**/.agents/**'
+      - '**/.claude/skills/**'
+      - '**/.claude/agents/**'
+      - '**/.cursor/skills/**'
+      - '**/.cursor/agents/**'
+      - '**/.codex/skills/**'
+      - '**/.codex/agents/**'
+      - 'scripts/sync-skills.mjs'
+  pull_request:
+    paths:
+      - '**/.agents/**'
+      - '**/.claude/skills/**'
+      - '**/.claude/agents/**'
+      - '**/.cursor/skills/**'
+      - '**/.cursor/agents/**'
+      - '**/.codex/skills/**'
+      - '**/.codex/agents/**'
+      - 'scripts/sync-skills.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/sync-skills.mjs --check
