@@ -1,0 +1,19 @@
+#!/bin/sh
+# Checks that shared agent skills and subagents are in sync, but only when the pushed commits
+# touch them. The sync itself runs in pre-commit. See __SYNC_SCRIPT__.
+refs=$(cat)
+
+# core.hooksPath bypasses .git/hooks, so Git LFS must be called from here when the repository uses it.
+if git grep -q 'filter=lfs' -- .gitattributes '**/.gitattributes' 2>/dev/null; then
+  if ! command -v git-lfs >/dev/null 2>&1; then
+    echo "pre-push: this repository uses Git LFS but git-lfs was not found on your path." >&2
+    exit 2
+  fi
+  printf '%s\n' "$refs" | git lfs pre-push "$@" || exit $?
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-push: node not found, skipping the skills check. CI checks it instead." >&2
+  exit 0
+fi
+printf '%s\n' "$refs" | node "__SYNC_SCRIPT__" --pre-push

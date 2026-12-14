@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git LFS __HOOK__ hook. core.hooksPath bypasses .git/hooks, so Git LFS is called from here.
+command -v git-lfs >/dev/null 2>&1 || { echo "__HOOK__: this repository uses Git LFS but git-lfs was not found on your path." >&2; exit 2; }
+git lfs __HOOK__ "$@"

@@ -1,0 +1,28 @@
+# Checks that shared agent skills and subagents are in sync (see __SYNC_SCRIPT__).
+# Fails if a symlink in .claude/, a generated file in .codex/agents/ or an activation policy is out of date,
+# or if skills or subagents were added outside .agents/.
+# Include from .gitlab-ci.yml:
+#   include:
+#     - local: '__CI_FILE__'
+# The image must contain both node and git (the slim and alpine images lack git).
+agent-skills-sync:
+  stage: __STAGE__
+  image: node:22
+  needs: []
+  variables:
+    GIT_DEPTH: "1"
+  script:
+    - node __SYNC_SCRIPT__ --check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" || $CI_COMMIT_BRANCH
+      changes:
+        - '**/.agents/**/*'
+        - '**/.claude/skills/**/*'
+        - '**/.claude/agents/**/*'
+        - '**/.cursor/skills/**/*'
+        - '**/.cursor/agents/**/*'
+        - '**/.codex/skills/**/*'
+        - '**/.codex/agents/**/*'
+        - '__SYNC_SCRIPT__'
